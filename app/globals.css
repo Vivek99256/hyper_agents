@@ -1,0 +1,35 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Design tokens of the Agent workspace. */
+:root{--canvas:247 245 240;--surface:255 255 255;--sunken:241 238 231;--ink:29 28 26;--muted:105 101 93;--line:230 226 217;--accent:31 102 83;--accent-soft:231 240 235;--on-accent:255 255 255;--attention:150 86 14;--danger:170 55 45}
+.dark{--canvas:20 20 18;--surface:28 28 26;--sunken:36 36 33;--ink:237 234 227;--muted:160 155 145;--line:50 49 45;--accent:118 193 167;--accent-soft:31 49 43;--on-accent:14 30 24;--attention:222 165 90;--danger:232 128 115}
+@layer base{
+  *{@apply border-line}
+  html{color-scheme:light}
+  html.dark{color-scheme:dark}
+  body{@apply bg-canvas text-ink font-sans antialiased;font-size:14px;line-height:1.55}
+  :focus-visible{outline:2px solid rgb(var(--accent));outline-offset:2px;border-radius:6px}
+  textarea:focus-visible,[cmdk-input]:focus-visible{outline:none}
+  button{-webkit-tap-highlight-color:transparent}
+}
+@layer components{
+  .h-display{@apply font-serif font-normal tracking-[-.015em]}
+  .label{@apply text-[12px] font-medium text-muted}
+  .row{@apply flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-sunken/60}
+  .card{@apply rounded-lg border bg-surface}
+}
+.skeleton{border-radius:6px;background:rgb(var(--sunken));animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45}}
+.caret::after{content:"";display:inline-block;width:2px;height:1em;margin-left:2px;vertical-align:-2px;background:rgb(var(--accent));animation:pulse 1s infinite}
+[cmdk-group-heading]{padding:10px 10px 4px;font-size:12px;color:rgb(var(--muted))}
+[cmdk-item]{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;cursor:pointer}
+[cmdk-item][data-selected=true]{background:rgb(var(--sunken))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Waiting for the model: a light passes over the words while the mark turns. */
+.shimmer{background:linear-gradient(90deg,rgb(var(--muted)) 30%,rgb(var(--ink)) 50%,rgb(var(--muted)) 70%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 1.8s linear infinite}
+@keyframes shimmer{from{background-position:150% 0}to{background-position:-50% 0}}
+.spark{animation:spark 2.4s cubic-bezier(.6,0,.4,1) infinite;transform-origin:center}
+@keyframes spark{0%{transform:rotate(0) scale(.82)}50%{transform:rotate(180deg) scale(1.08)}100%{transform:rotate(360deg) scale(.82)}}
