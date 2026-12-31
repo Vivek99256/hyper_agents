@@ -7,12 +7,47 @@ The same work as [MODULES.md](MODULES.md) does for HE, for the backends `next_lm
 | ERP | Module | Lookups and reports | Changes, each on Confirm | How-to guides |
 |---|---|---|---|---|
 | K12 | **Fees** | Billed, collected and pending by class, division, month or head, also for one kind of fee or without some classes; students with dues, those who have paid nothing and those who have paid all; one student's fees and receipts; one receipt by its number, or the one made last; collection by day, class, month or payment mode, also without a mode or two months side by side; the class, month or day with the most or the least; cancelled, refund, waiver and other-fee reports; fee structure | Collect a fee, cancel a receipt, refund, waiver. The receipt is the ERP's own | 33 |
+| K12 | **Students** | Strength by class, division, gender or quota; lists; one student's details (never Aadhaar, PAN, bank, religion or caste); birthdays; new and left students | None yet | 0 |
+| K12 | **Attendance** | Present, absent and not marked of a day or period, class by class; absent students; classes not yet marked; one student's attendance; below a percentage | None yet (marking is on the ERP screen) | 3 |
+| K12 | **Admission** | Inquiries, registrations and confirmations by class or month, also of next year; lists by stage; follow-ups due; one inquiry | None yet | 0 |
+| K12 | **Exams & Results** | Exams and papers of the year; marks entry still pending; a class's average by subject with toppers; one student's marks; students below a percentage (plain totals of marks, not the report card) | None yet (marks are entered on the ERP screen) | 1 |
+| K12 | **Academic Setup** | Classes, divisions and class teachers; subjects of a class and who teaches them; class and teacher timetable; proxy lectures; holidays, vacations and events | None yet | 0 |
+| K12 | **HR & Staff** | Staff counts by role, department or gender; lists; one staff member (never salary, bank, PAN or Aadhaar); birthdays; who punched in on a day; one person's punches; who is on leave and requests waiting | None yet | 0 |
+| K12 | **Communication** | Circulars; parent messages without a reply; how many SMS went out (never the text); complaints; visitors | None yet | 0 |
+| K12 | **Library** | Books, copies, not returned and overdue; book search; books issued; one student's books | None yet | 0 |
+| K12 | **Transport & Hostel** | Students by vehicle and stop, also of one class; vehicles with driver; one student's bus and stop; hostel rooms allotted | None yet | 0 |
+| K12 | **Inventory & Registers** | Inward and outward letters; petty cash by head; inventory items with opening and minimum stock (stock in hand is not worked out); requisitions | None yet | 0 |
+| K12 | **Student Services** | Student leave applications; certificates issued; infirmary visits; one student's health records; change requests; PTM bookings and attendance; consents | None yet | 0 |
+| K12 | **Homework & LMS** | Homework given and handed in by class and subject; one student's homework; question papers; chapters | None yet | 0 |
+| K12 | **SQAA** | Documents available, in process or not available and marks, by criterion | None yet | 0 |
 | G2G | **Leave** | Balance of one person or of all, also of one leave type; requests, the next and the last one; who is away; reports by department, type, month or employee; holidays, also one by its name | Apply, approve or reject, send back, cancel, withdraw | 9 |
 | G2G | **Attendance** | One person's days, one day of everybody, who came first or left last on a day, reports by department, day or month, correction requests | Punch in and out, ask for a correction, correct an employee's day, decide a correction | 8 |
 | G2G | **Tasks** | Own, team or all tasks by status, date, priority, project or person; reports; one task; who has no unfinished task | New task, task for an employee, change of status, approve or send back | 8 |
 | G2G | **Employees** | List by department, job role, user role or joining date; one record; who reports to whom | None | 5 |
+| G2G | **Expenses** | Claims and advances: one's own, those sent to the login or everybody's; by status, employee or month | None yet | 0 |
+| G2G | **Organization** | Organisation profile; departments with head and number of employees; centres | None yet | 0 |
+| G2G | **Competency** | An employee's competencies and gaps; certifications and expiry; competency library; assessment campaigns | None yet | 0 |
+| G2G | **Talent** | Hiring figures and pipeline; onboarding; offboarding; internal openings; one's own interviews | None yet | 0 |
+| G2G | **Learning (LMS)** | Assigned and overdue training; courses and completion; sessions; course certificates | None yet | 0 |
+| G2G | **Agentic AI** | The ERP's AI agents with their runs; run log and failed runs. Nothing is run from here | None yet | 0 |
 
-G2G has no fees module, so it began with the HR modules. Every other module of K12 and G2G is not started.
+All K12 modules after Fees were added on 31 December. Each was checked against plain SQL in two schools: Students 14 of 14, Attendance 17 of 17, Admission 14 of 14, Exams & Results 10 of 10 a school, Academic Setup 10 of 10 a school, HR & Staff 13 of 13 a school, Communication 7 of 7 and 8 of 8, Library 8 of 8, Transport & Hostel 7 of 7, Inventory & Registers 7 of 7 a school, Student Services 10 of 10, Homework & LMS 6 of 6 a school, SQAA 2 of 2. The configured database holds almost no student attendance (58 rows, one school, one day), so Attendance was checked with made-up marks in the local scratch database. Questions put to the real offline model: Communication, Registers, Library, Transport, Homework & LMS and SQAA all right (16 of 16), Student Services 19 of 19, Exams & Results 16 of 16; in the first run of the earlier ones Students 20 of 20, Attendance 15 of 16, Admission 15 of 16, Academic Setup 14 of 16, HR & Staff 15 of 16 (the missed wordings were fixed after). All modules after Fees are lookups only: they open no form to save, and they have not been tried in the browser.
+
+Left out on purpose: payroll and salary figures, and the ERP's Utility screens (rollover, bulk update, transfer), which change many records at once.
+
+G2G has no fees module, so it began with the HR modules. Expenses, Organization, Competency, Talent, Learning and Agentic AI were added on 31 December, lookups only, not yet tried in the browser. They read the ERP's own API as the signed-in user, so its rules decide what is seen. Checked in organisations 6 and 3: Expenses 10 of 10 (organisation 6, the only one with claims), the other five 25 of 25 in each.
+
+Left out on purpose: payroll; compliance and disciplinary records (their screens have no API of the new kind); and the ERP's AI narratives, which call an outside model.
+
+## The Agent's view and suggestions (HE, K12 and G2G, added 31 December 2026)
+
+- Under an answer that shows figures, bars or a table, the offline model writes what stands out and what could be done next. The records appear first; the view follows about 15 to 30 seconds later on this computer.
+- A sentence with a number that is not in the records is left out. The check cannot tell whether a number that is there is used correctly, so the screen says to check it.
+- Up to three buttons offer other questions of the same module.
+- A question that asks for ideas ("how can we improve attendance?") is answered from the model's own knowledge, without opening records.
+- Off switch: `OLLAMA_AGENT_ADVICE=false` in a backend's `.env` (the buttons stay).
+- Code: `app/Support/Agents/Advises.php` in each of the three backends (the same file), three lines in each chat controller, one key in `config/services.php`. Check: `php tests/Feature/Agents/advice.php`.
+- Not yet tried in a browser.
 
 ## How it was tested
 
@@ -84,4 +119,5 @@ Reported, not changed. "Code" means found by reading the code and not tried on t
 | Tasks | 990 of the 1,023 tasks of organisation 7 belong to people who are not active staff; 476 tasks of organisation 3 are saved under 2026 while its login year is 2025 | Real data |
 | Task workspace | 1.7 to 7 seconds for a page of 100 tasks | Real data, organisation 6 |
 | Employees | Most have no joining date and no employee code | Real data: organisations 3, 6 and 19 |
+| Job postings | Reading the list also sets postings past their deadline to inactive, so the Agent does not call it | Code |
 | Sign-in tokens | Old rows named "Session Token" are still stored and need a clean-up | Real data |

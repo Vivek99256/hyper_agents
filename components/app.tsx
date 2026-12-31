@@ -9,6 +9,7 @@ import { type PermissionBlock, type AgentRef, type Change, type UserAgent, type 
 import { cn } from "@/lib/utils";
 import { asSaved } from "./document";
 import { Login } from "./login";
+import { EASE } from "./motion";
 import { Chat } from "./screens/chat";
 import { Home } from "./screens/home";
 import { Agents, Projects, Settings, Work } from "./screens/pages";
@@ -111,7 +112,7 @@ function Workspace({ session, onSignedOut }: { session: Session; onSignedOut: ()
     const at = again ? current?.messages.findIndex((m) => m.id === again.messageId) ?? -1 : -1;
     const before = at >= 0 ? current!.messages.slice(0, at) : [...(current?.messages ?? []), { id: uid(), role: "user", content: question } as Message];
     const answer: Message = { id: uid(), role: "assistant", content: "", steps: [], blocks: [], busy: true };
-    const history = before.filter((m) => m.content).map(({ role, content, context }) => ({ role, content: content.slice(0, 12000), context })).slice(-6);
+    const history = before.filter((m) => m.content).map(({ role, content, insight, context }) => ({ role, content: [content, insight?.trim()].filter(Boolean).join("\n\n").slice(0, 12000), context })).slice(-6);
     setChats((all) => [{ id, agent: agent && { id: agent.id, name: agent.name }, project: current ? current.project : view === "chat" ? place : undefined, title: current?.title ?? question.slice(0, 60), at: Date.now(), messages: [...before, answer] }, ...all.filter((c) => c.id !== id)]);
     setChatId(id); go("chat");
     const patch = (change: (m: Message) => Partial<Message>) => setChats((all) => all.map((c) => (c.id !== id ? c : { ...c, messages: c.messages.map((m) => (m.id === answer.id ? { ...m, ...change(m) } : m)) })));
@@ -133,6 +134,8 @@ function Workspace({ session, onSignedOut }: { session: Session; onSignedOut: ()
           if (e.type === "step") patch((m) => ({ steps: [...(m.steps ?? []), e.label] }));
           else if (e.type === "text") patch((m) => ({ content: m.content + e.delta }));
           else if (e.type === "block") patch((m) => ({ blocks: [...(m.blocks ?? []), e.block.kind === "action" ? { ...e.block, scope } : e.block] }));
+          else if (e.type === "insight") patch((m) => ({ insight: (m.insight ?? "") + e.delta }));
+          else if (e.type === "suggest") patch(() => ({ suggestions: e.items }));
           else if (e.type === "context") patch(() => ({ context: { tool: e.tool, args: e.args ?? {} } }));
           else if (e.type === "error") patch(() => ({ error: e.message }));
           else if (e.type === "done") finished = true;
@@ -189,7 +192,7 @@ function Workspace({ session, onSignedOut }: { session: Session; onSignedOut: ()
   const waiting = actionsOf(chats).filter((x) => !x.block.state).length;
   const side = (rail: boolean) => {
     const hide = rail ? "hidden xl:inline" : "";
-    const item = (active: boolean) => cn("flex h-8 w-full items-center gap-2.5 rounded-md px-2.5 text-[13px] transition-colors", rail && "justify-center xl:justify-start", active ? "bg-sunken font-medium text-ink" : "text-muted hover:bg-sunken/70 hover:text-ink");
+    const item = (active: boolean) => cn("group relative isolate flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-[13px] transition-colors [&>svg]:transition-transform [&>svg]:duration-300 hover:[&>svg]:scale-110", rail && "justify-center xl:justify-start", active ? "font-medium text-ink" : "text-muted hover:bg-sunken/70 hover:text-ink");
     return (
       <div className="flex h-full flex-col gap-4 p-3">
         <ScopeSwitcher rail={rail} />
@@ -198,7 +201,10 @@ function Workspace({ session, onSignedOut }: { session: Session; onSignedOut: ()
           <button className={item(false)} onClick={() => { setDrawer(false); setPalette(true); }} aria-label="Search"><Search size={15} /><span className={hide}>Search</span><kbd className={cn("ml-auto font-sans text-[11px] text-muted", hide)}>Ctrl K</kbd></button>
         </div>
         <nav aria-label="Main" className="space-y-0.5">
-          {nav.map(([v, l, I]) => <button key={v} title={l} aria-label={l} aria-current={view === v ? "page" : undefined} onClick={() => go(v)} className={item(view === v)}><I size={15} /><span className={hide}>{l}</span>{v === "tasks" && waiting > 0 && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-attention" aria-label={`${waiting} need you`} />}</button>)}
+          {nav.map(([v, l, I]) => <button key={v} title={l} aria-label={l} aria-current={view === v ? "page" : undefined} onClick={() => go(v)} className={item(view === v)}>
+            {/* one mark for where you are: it slides there */}
+            {view === v && <motion.span layoutId={`here-${rail}`} transition={{ duration: 0.45, ease: EASE }} aria-hidden className="absolute inset-0 -z-10 rounded-lg border border-accent/20 bg-accent-soft shadow-soft" />}
+            <I size={15} className={view === v ? "text-accent" : undefined} /><span className={hide}>{l}</span>{v === "tasks" && waiting > 0 && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-attention" aria-label={`${waiting} need you`} />}</button>)}
         </nav>
         <div className={cn("min-h-0 overflow-hidden", rail ? "hidden xl:block" : "")}>
           <p className="label px-2.5 pb-1">Recent</p>
@@ -220,7 +226,7 @@ function Workspace({ session, onSignedOut }: { session: Session; onSignedOut: ()
     <MotionConfig reducedMotion="user">
       <Ctx.Provider value={store}>
         <div className="flex h-[100dvh] overflow-hidden">
-          <aside className="hidden w-[60px] shrink-0 border-r md:block xl:w-[232px]">{side(true)}</aside>
+          <aside className="hidden w-[60px] shrink-0 border-r bg-surface/60 md:block xl:w-[232px]">{side(true)}</aside>
           <div className="flex min-w-0 flex-1 flex-col">
             <header className="flex h-12 shrink-0 items-center gap-2 border-b px-3 md:hidden">
               <Button variant="ghost" size="icon" aria-label="Open navigation" onClick={() => setDrawer(true)}><MenuIcon size={17} /></Button>
@@ -228,15 +234,15 @@ function Workspace({ session, onSignedOut }: { session: Session; onSignedOut: ()
               <Button variant="ghost" size="icon" aria-label="New conversation" onClick={() => store.newChat()}><Plus size={17} /></Button>
             </header>
             <main id="main" className="min-h-0 flex-1 overflow-y-auto">
-              <motion.div key={view} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22 }} className={cn(view === "chat" && "h-full")}>{screen}</motion.div>
+              <motion.div key={view} initial={{ opacity: 0, y: view === "chat" ? 0 : 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: EASE }} className={cn(view === "chat" && "h-full")}>{screen}</motion.div>
             </main>
           </div>
         </div>
         <Sheet_ open={drawer} onClose={() => setDrawer(false)} title="Navigation" side="left"><div className="min-h-0 flex-1">{side(false)}</div></Sheet_>
         <DG.Root open={palette} onOpenChange={setPalette}>
           <DG.Portal>
-            <DG.Overlay className="fixed inset-0 z-50 bg-black/30" />
-            <DG.Content aria-describedby={undefined} className="fixed left-1/2 top-[12vh] z-50 w-[min(560px,calc(100vw-24px))] -translate-x-1/2 overflow-hidden rounded-xl border bg-surface shadow-pop">
+            <DG.Overlay className="fade fixed inset-0 z-50 bg-black/30" />
+            <DG.Content aria-describedby={undefined} className="pop fixed left-1/2 top-[12vh] z-50 w-[min(560px,calc(100vw-24px))] -translate-x-1/2 overflow-hidden rounded-2xl border bg-surface shadow-pop">
               <DG.Title className="sr-only">Command palette</DG.Title>
               <Command label="Command palette">
                 <Command.Input placeholder="Search or jump to…" className="w-full border-b bg-transparent px-4 py-3.5 text-[15px] placeholder:text-muted" />
@@ -250,7 +256,7 @@ function Workspace({ session, onSignedOut }: { session: Session; onSignedOut: ()
           </DG.Portal>
         </DG.Root>
         <div aria-live="polite" className="pointer-events-none fixed inset-x-0 top-14 z-[60] flex justify-center px-4">
-          <AnimatePresence>{msg && <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="rounded-full bg-ink px-4 py-2 text-[13px] text-canvas shadow-pop">{msg}</motion.div>}</AnimatePresence>
+          <AnimatePresence>{msg && <motion.div initial={{ opacity: 0, y: -16, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -8, scale: 0.95 }} transition={{ duration: 0.35, ease: EASE }} className="rounded-full bg-ink px-4 py-2 text-[13px] text-canvas shadow-pop">{msg}</motion.div>}</AnimatePresence>
         </div>
       </Ctx.Provider>
     </MotionConfig>

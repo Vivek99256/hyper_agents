@@ -33,7 +33,9 @@ export type Block =
   | { kind: "table"; title: string; columns: string[]; rows: (string | number | null)[][] };
 /** The lookup an answer came from. It goes back with the conversation, so that "only semester 3" can repeat it. */
 export type Context = { tool: string; args: Record<string, string | number | boolean> };
-export type Message = { id: string; role: "user" | "assistant"; content: string; blocks?: Block[]; steps?: string[]; context?: Context; error?: string; busy?: boolean };
+export type Message = { id: string; role: "user" | "assistant"; content: string; blocks?: Block[]; steps?: string[]; context?: Context; error?: string; busy?: boolean;
+  /** What the offline model makes of the records above it; '' while it is still writing. */ insight?: string;
+  /** Other questions worth asking next, shown under the latest answer. */ suggestions?: { label: string; text: string }[] };
 /** A part of the ERP the agent can work with, as the backend lists it for this login. */
 export type Module = {
   key: string; title: string; about: string;
